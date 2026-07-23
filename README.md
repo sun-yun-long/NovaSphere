@@ -8,6 +8,12 @@
   <img src="https://img.shields.io/badge/GSAP-3.12-88ce02?style=for-the-badge&logo=greensock&logoColor=white" alt="GSAP" />
 </p>
 
+<p align="center">
+  <a href="https://sun-yun-long.github.io/NovaSphere/" target="_blank">
+    <strong>🌐 在线演示 (Live Demo) -> https://sun-yun-long.github.io/NovaSphere/</strong>
+  </a>
+</p>
+
 **NovaSphere** 是一款基于 Vue 3、Three.js、GLSL 着色器与 Web Audio API 构建的高性能、沉浸式 3D 太阳系及宇宙探索 Web 应用。项目结合了现代科幻 HUD 界面、自定义 GLSL 着色器（如太阳日冕、地球昼夜大气与土星环等）、程序化合成音效以及光滑的镜头运动控制，为用户提供极致的科幻探索体验。
 
 ---
