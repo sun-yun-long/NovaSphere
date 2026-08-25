@@ -41,7 +41,7 @@
         :class="{ active: activeTab === 'moons' }"
         @click="activeTab = 'moons'"
       >
-        MOONS & STATUS
+        MOONS & MISSIONS
       </button>
     </div>
 
@@ -67,33 +67,52 @@
           <span class="q-val">{{ Math.abs(body.rotationPeriodHours) }} HOURS</span>
         </div>
       </div>
+
+      <!-- Quick Interactive Action Cards -->
+      <div class="quick-action-cards">
+        <button class="action-card" @click="openInComparator">
+          <span class="a-icon">🪐</span>
+          <div class="a-text">
+            <span class="a-title">COMPARE WITH OTHER BODIES</span>
+            <span class="a-desc">进入 3D 多天体比例对比实验室</span>
+          </div>
+        </button>
+
+        <button class="action-card" @click="openInGravitySandbox">
+          <span class="a-icon">🧪</span>
+          <div class="a-text">
+            <span class="a-title">TEST SURFACE GRAVITY</span>
+            <span class="a-desc">在重力沙盒中模拟该天体表面自由落体</span>
+          </div>
+        </button>
+      </div>
     </div>
 
     <!-- Tab 2: NASA Metrics -->
     <div v-if="activeTab === 'nasa'" class="tab-content">
       <div class="metrics-list">
         <div class="metric-row">
-          <span class="m-key">PLANETARY MASS</span>
+          <span class="m-key">PLANETARY MASS (质量)</span>
           <span class="m-val">{{ body.nasaFacts.mass }}</span>
         </div>
         <div class="metric-row">
-          <span class="m-key">EQUATORIAL DIAMETER</span>
+          <span class="m-key">EQUATORIAL DIAMETER (直径)</span>
           <span class="m-val">{{ body.nasaFacts.diameter }}</span>
         </div>
         <div class="metric-row">
-          <span class="m-key">ESCAPE VELOCITY</span>
+          <span class="m-key">ESCAPE VELOCITY (逃逸速度)</span>
           <span class="m-val cyan">{{ body.nasaFacts.escapeVelocity }}</span>
         </div>
         <div class="metric-row">
-          <span class="m-key">ATMOSPHERIC COMPOSITION</span>
+          <span class="m-key">ATMOSPHERIC COMPOSITION (大气成分)</span>
           <span class="m-val text-wrap">{{ body.nasaFacts.atmosphere }}</span>
         </div>
         <div class="metric-row">
-          <span class="m-key">REAL RADIUS</span>
+          <span class="m-key">REAL RADIUS (真实半径)</span>
           <span class="m-val">{{ body.realRadiusKm.toLocaleString() }} km</span>
         </div>
         <div class="metric-row">
-          <span class="m-key">AXIAL TILT</span>
+          <span class="m-key">AXIAL TILT (自转倾角)</span>
           <span class="m-val">{{ body.tiltAngleDegrees }}°</span>
         </div>
       </div>
@@ -118,7 +137,7 @@
     <!-- Bottom Action Button -->
     <div class="dossier-bottom">
       <button class="sci-btn explore-btn" @click="onExploreClick">
-        🔍 ENTER DEEP PLANETARY EXPLORATION MODE
+        🔍 ENTER DEEP PLANETARY SCANNER MODE
       </button>
     </div>
   </aside>
@@ -136,6 +155,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'return-universe'): void;
   (e: 'deep-explore', body: CelestialData): void;
+  (e: 'open-comparator', bodyId: string): void;
+  (e: 'open-sandbox', bodyId: string): void;
 }>();
 
 const activeTab = ref<'overview' | 'nasa' | 'moons'>('overview');
@@ -151,6 +172,20 @@ function onExploreClick() {
     emit('deep-explore', props.body);
   }
 }
+
+function openInComparator() {
+  if (props.body) {
+    soundSynth.playUIClick();
+    emit('open-comparator', props.body.id);
+  }
+}
+
+function openInGravitySandbox() {
+  if (props.body) {
+    soundSynth.playUIClick();
+    emit('open-sandbox', props.body.id);
+  }
+}
 </script>
 
 <style scoped>
@@ -159,7 +194,7 @@ function onExploreClick() {
   top: 96px;
   right: 20px;
   bottom: 96px;
-  width: 360px;
+  width: 370px;
   display: flex;
   flex-direction: column;
   padding: 20px;
@@ -173,7 +208,7 @@ function onExploreClick() {
 }
 
 .dossier-top {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .back-btn {
@@ -183,7 +218,7 @@ function onExploreClick() {
 }
 
 .body-header {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .title-row {
@@ -200,7 +235,7 @@ function onExploreClick() {
 
 .body-title {
   font-family: var(--font-title);
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: #ffffff;
 }
@@ -214,7 +249,7 @@ function onExploreClick() {
 .type-badge {
   display: inline-block;
   margin-top: 6px;
-  padding: 4px 8px;
+  padding: 3px 8px;
   background: rgba(0, 240, 255, 0.15);
   border: 1px solid var(--accent-cyan);
   border-radius: 4px;
@@ -230,7 +265,7 @@ function onExploreClick() {
   background: rgba(0, 0, 0, 0.3);
   padding: 4px;
   border-radius: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .tab-btn {
@@ -257,7 +292,7 @@ function onExploreClick() {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   padding-right: 4px;
 }
 
@@ -270,14 +305,14 @@ function onExploreClick() {
 .quick-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
 .quick-item {
   background: rgba(0, 0, 0, 0.3);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  padding: 10px;
-  border-radius: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
 }
@@ -290,18 +325,63 @@ function onExploreClick() {
 
 .q-val {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .q-val.warm { color: #ffb703; }
 .q-val.cyan { color: var(--accent-cyan); }
 
+.quick-action-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.action-card {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  padding: 10px 12px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.action-card:hover {
+  background: rgba(0, 240, 255, 0.15);
+  border-color: var(--accent-cyan);
+  transform: translateX(3px);
+}
+
+.a-icon { font-size: 1.3rem; }
+
+.a-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.a-title {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.a-desc {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
 .metrics-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .metric-row {
@@ -347,12 +427,12 @@ function onExploreClick() {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .num {
   font-family: var(--font-title);
-  font-size: 2rem;
+  font-size: 1.8rem;
   color: #ffffff;
 }
 
@@ -370,7 +450,7 @@ function onExploreClick() {
 }
 
 .dossier-bottom {
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .explore-btn {

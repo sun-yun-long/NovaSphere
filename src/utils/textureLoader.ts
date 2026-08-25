@@ -3,6 +3,7 @@ import {
   createSunTexture,
   createEarthTexture,
   createEarthSpecularMap,
+  createEarthNightLightsMap,
   createEarthCloudsTexture,
   createGasGiantTexture,
   createSaturnRingTexture,
@@ -23,6 +24,7 @@ const NASA_TEXTURES = {
   earthDay: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg',
   earthSpecular: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_specular_2048.jpg',
   earthClouds: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_clouds_1024.png',
+  earthNight: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_lights_2048.png',
   moon: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/moon_1024.jpg',
   mars: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/mars_1024.jpg',
   jupiter: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/jupiter_2048.jpg',
@@ -52,8 +54,9 @@ export class PlanetTextureManager {
     const dayTex = this.loadWithFallback(NASA_TEXTURES.earthDay, createEarthTexture);
     const specTex = this.loadWithFallback(NASA_TEXTURES.earthSpecular, createEarthSpecularMap);
     const cloudsTex = this.loadWithFallback(NASA_TEXTURES.earthClouds, createEarthCloudsTexture);
+    const nightTex = this.loadWithFallback(NASA_TEXTURES.earthNight, createEarthNightLightsMap);
 
-    return { dayTex, specTex, cloudsTex };
+    return { dayTex, specTex, cloudsTex, nightTex };
   }
 
   public getMoonTexture() {

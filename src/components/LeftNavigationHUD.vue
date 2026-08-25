@@ -1,59 +1,73 @@
 <template>
-  <aside class="left-hud glass-panel">
+  <aside class="left-hud glass-panel" :class="{ collapsed: isCollapsed }">
     <div class="hud-corner-tl"></div>
     <div class="hud-corner-bl"></div>
 
+    <!-- Panel Header with Collapse Button -->
     <div class="panel-header">
-      <span class="panel-title">SYSTEM TARGETS</span>
-      <span class="target-count">{{ CELESTIAL_BODIES.length }} BODIES</span>
-    </div>
-
-    <!-- View Mode Switcher -->
-    <div class="view-mode-group">
-      <button
-        class="mode-btn"
-        :class="{ active: activeMode === 'universe' }"
-        @click="switchViewMode('universe')"
-      >
-        🌌 UNIVERSE VIEW
-      </button>
-      <button
-        class="mode-btn tour-btn"
-        :class="{ active: activeMode === 'cinematic' }"
-        @click="switchViewMode('cinematic')"
-      >
-        🚀 AUTOPILOT SOLAR VOYAGE
+      <div class="header-titles">
+        <span class="panel-title">SYSTEM TARGETS</span>
+        <span class="target-count">{{ CELESTIAL_BODIES.length }} BODIES</span>
+      </div>
+      <button class="collapse-toggle" :title="isCollapsed ? '展开面板' : '折叠面板'" @click="isCollapsed = !isCollapsed">
+        {{ isCollapsed ? '▶' : '◀' }}
       </button>
     </div>
 
-    <!-- Orbit Toggle -->
-    <div class="control-row">
-      <span class="control-label">ORBITAL TRAJECTORIES</span>
-      <button class="sci-btn toggle-btn" :class="{ active: orbitsVisible }" @click="toggleOrbits">
-        {{ orbitsVisible ? 'VISIBLE' : 'HIDDEN' }}
-      </button>
-    </div>
+    <!-- Expandable Content -->
+    <div v-show="!isCollapsed" class="panel-content">
+      <!-- View Mode Switcher -->
+      <div class="view-mode-group">
+        <button
+          class="mode-btn"
+          :class="{ active: activeMode === 'universe' }"
+          @click="switchViewMode('universe')"
+        >
+          🌌 UNIVERSE VIEW
+        </button>
+        <button
+          class="mode-btn tour-btn"
+          :class="{ active: activeMode === 'cinematic' }"
+          @click="switchViewMode('cinematic')"
+        >
+          🚀 AUTOPILOT VOYAGE
+        </button>
+      </div>
 
-    <div class="divider"></div>
+      <!-- Quick Visual Layer Toggles -->
+      <div class="quick-layer-toggles">
+        <button class="layer-pill" :class="{ active: orbitsVisible }" @click="toggleOrbits" title="切换行星公转轨道线">
+          <span>{{ orbitsVisible ? '🛰️ 轨道 ON' : '🛰️ 轨道 OFF' }}</span>
+        </button>
+        <button class="layer-pill" :class="{ active: asteroidsVisible }" @click="toggleAsteroids" title="切换小行星带与柯伊伯带">
+          <span>{{ asteroidsVisible ? '☄️ 碎石 ON' : '☄️ 碎石 OFF' }}</span>
+        </button>
+        <button class="layer-pill" :class="{ active: spatialPinsVisible }" @click="toggleSpatialPins" title="切换 3D 全息空间标牌">
+          <span>{{ spatialPinsVisible ? '🏷️ 标牌 ON' : '🏷️ 标牌 OFF' }}</span>
+        </button>
+      </div>
 
-    <!-- Planetary Quick Jump List -->
-    <div class="planet-list">
-      <div
-        v-for="body in CELESTIAL_BODIES"
-        :key="body.id"
-        class="planet-card"
-        :class="{ selected: selectedBodyId === body.id }"
-        @click="onPlanetClick(body)"
-      >
-        <div class="card-left">
-          <span class="planet-dot" :style="{ backgroundColor: body.color, boxShadow: `0 0 10px ${body.color}` }"></span>
-          <div class="planet-info">
-            <span class="planet-name">{{ body.name }}</span>
-            <span class="planet-en">{{ body.nameEn }}</span>
+      <div class="divider"></div>
+
+      <!-- Planetary Quick Jump List -->
+      <div class="planet-list">
+        <div
+          v-for="body in CELESTIAL_BODIES"
+          :key="body.id"
+          class="planet-card"
+          :class="{ selected: selectedBodyId === body.id }"
+          @click="onPlanetClick(body)"
+        >
+          <div class="card-left">
+            <span class="planet-dot" :style="{ backgroundColor: body.color, boxShadow: `0 0 10px ${body.color}` }"></span>
+            <div class="planet-info">
+              <span class="planet-name">{{ body.name }}</span>
+              <span class="planet-en">{{ body.nameEn }}</span>
+            </div>
           </div>
-        </div>
-        <div class="card-right">
-          <span class="distance-tag">{{ body.orbitRadius === 0 ? 'CENTER' : `${body.realDistanceAU} AU` }}</span>
+          <div class="card-right">
+            <span class="distance-tag">{{ body.orbitRadius === 0 ? 'CENTER' : `${body.realDistanceAU} AU` }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -61,6 +75,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 import { CELESTIAL_BODIES } from '../data/planets';
 import { CelestialData, CameraMode } from '../types';
 import { soundSynth } from '../audio/SoundSynthesizer';
@@ -68,14 +83,20 @@ import { soundSynth } from '../audio/SoundSynthesizer';
 const props = defineProps<{
   selectedBodyId: string | null;
   orbitsVisible: boolean;
+  asteroidsVisible: boolean;
+  spatialPinsVisible: boolean;
   activeMode: CameraMode;
 }>();
 
 const emit = defineEmits<{
   (e: 'select-body', body: CelestialData): void;
   (e: 'toggle-orbits'): void;
+  (e: 'toggle-asteroids'): void;
+  (e: 'toggle-spatial-pins'): void;
   (e: 'change-mode', mode: CameraMode): void;
 }>();
+
+const isCollapsed = ref(false);
 
 function onPlanetClick(body: CelestialData) {
   soundSynth.playUIClick();
@@ -85,6 +106,16 @@ function onPlanetClick(body: CelestialData) {
 function toggleOrbits() {
   soundSynth.playUIClick();
   emit('toggle-orbits');
+}
+
+function toggleAsteroids() {
+  soundSynth.playUIClick();
+  emit('toggle-asteroids');
+}
+
+function toggleSpatialPins() {
+  soundSynth.playUIClick();
+  emit('toggle-spatial-pins');
 }
 
 function switchViewMode(mode: CameraMode) {
@@ -99,11 +130,17 @@ function switchViewMode(mode: CameraMode) {
   top: 96px;
   left: 20px;
   bottom: 96px;
-  width: 280px;
+  width: 290px;
   display: flex;
   flex-direction: column;
   padding: 16px;
   z-index: 100;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease;
+}
+
+.left-hud.collapsed {
+  width: 54px;
+  padding: 12px 6px;
 }
 
 .panel-header {
@@ -111,6 +148,17 @@ function switchViewMode(mode: CameraMode) {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
+}
+
+.header-titles {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.left-hud.collapsed .header-titles {
+  display: none;
 }
 
 .panel-title {
@@ -127,11 +175,38 @@ function switchViewMode(mode: CameraMode) {
   color: var(--text-muted);
 }
 
+.collapse-toggle {
+  background: rgba(0, 240, 255, 0.15);
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  font-size: 0.75rem;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.collapse-toggle:hover {
+  background: var(--accent-cyan);
+  color: var(--bg-dark);
+}
+
+.panel-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
 .view-mode-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .mode-btn {
@@ -167,28 +242,42 @@ function switchViewMode(mode: CameraMode) {
   box-shadow: 0 0 15px rgba(255, 183, 3, 0.3);
 }
 
-.control-row {
+.quick-layer-toggles {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
+  gap: 4px;
+  margin-bottom: 10px;
 }
 
-.control-label {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+.layer-pill {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  padding: 5px 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
 }
 
-.toggle-btn {
-  font-size: 0.7rem;
-  padding: 4px 8px;
+.layer-pill:hover {
+  border-color: var(--accent-cyan);
+  color: #ffffff;
+}
+
+.layer-pill.active {
+  background: rgba(0, 240, 255, 0.2);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  font-weight: 700;
 }
 
 .divider {
   height: 1px;
   background: rgba(0, 240, 255, 0.2);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .planet-list {
@@ -206,8 +295,8 @@ function switchViewMode(mode: CameraMode) {
   justify-content: space-between;
   background: rgba(0, 0, 0, 0.3);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
 }

@@ -13,6 +13,7 @@ export class Engine {
   public composer: EffectComposer;
   public sceneManager: SceneManager;
   public cameraManager: CameraManager;
+  private bloomPass: UnrealBloomPass;
 
   private clock: THREE.Clock;
   private isRunning: boolean = false;
@@ -37,11 +38,12 @@ export class Engine {
       canvas,
       antialias: true,
       powerPreference: 'high-performance',
-      alpha: false
+      alpha: false,
+      preserveDrawingBuffer: true // Allows screenshot captures!
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setClearColor(0x020208, 1.0);
+    this.renderer.setClearColor(0x010206, 1.0);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.25;
 
@@ -51,17 +53,17 @@ export class Engine {
 
     // 3. Official Three.js Post-Processing Pipeline (Native Unreal Bloom)
     this.composer = new EffectComposer(this.renderer);
-    
+
     const renderPass = new RenderPass(this.sceneManager.scene, this.cameraManager.camera);
     this.composer.addPass(renderPass);
 
-    const bloomPass = new UnrealBloomPass(
+    this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.4,  // strength
-      0.3,  // radius
-      0.8   // threshold
+      0.55, // strength
+      0.35, // radius
+      0.75  // threshold
     );
-    this.composer.addPass(bloomPass);
+    this.composer.addPass(this.bloomPass);
 
     const outputPass = new OutputPass();
     this.composer.addPass(outputPass);
@@ -90,7 +92,13 @@ export class Engine {
     const elapsed = this.clock.getElapsedTime();
 
     // Update Managers
-    this.sceneManager.update(delta, elapsed, this.isPlaying, this.speedMultiplier);
+    this.sceneManager.update(
+      delta,
+      elapsed,
+      this.isPlaying,
+      this.speedMultiplier,
+      this.cameraManager.camera
+    );
     this.cameraManager.update();
 
     // Render Scene with Postprocessing
@@ -115,8 +123,29 @@ export class Engine {
     }
   }
 
+  public selectSpacecraft(craftId: string, onComplete?: () => void) {
+    const item = this.sceneManager.spacecraftManager.craftItems.get(craftId);
+    if (item) {
+      this.cameraManager.flyToSpacecraft(item.craftMesh, onComplete);
+    }
+  }
+
   public returnToUniverse(onComplete?: () => void) {
     this.cameraManager.returnToUniverseView(onComplete);
+  }
+
+  public setBloomStrength(strength: number) {
+    this.bloomPass.strength = strength;
+  }
+
+  public setExposure(exposure: number) {
+    this.renderer.toneMappingExposure = exposure;
+  }
+
+  public captureScreenshot(): string {
+    // Render one clean frame
+    this.composer.render();
+    return this.canvas.toDataURL('image/png');
   }
 
   private onWindowResize() {
